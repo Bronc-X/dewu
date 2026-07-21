@@ -1,0 +1,164 @@
+{
+  "generated_at": "2026-07-21T22:07:14+08:00",
+  "comparison_image": "deliverables\\production_compositing_eval_20260721\\12_route_comparison\\comparison_three_background_routes.jpg",
+  "routes": [
+    {
+      "key": "four_independent",
+      "label": "4 independent Image 2 backgrounds",
+      "summary": "deliverables\\production_compositing_eval_20260721\\08_four_grid_production_v3\\cells\\summary.json",
+      "preview": "deliverables\\production_compositing_eval_20260721\\08_four_grid_production_v3\\cells\\reassembled_preview.png",
+      "status": "review",
+      "risk_tags": [],
+      "model_call_accounting": {
+        "cutout": 1,
+        "background_generation": 4,
+        "total": 5
+      },
+      "cell_statuses": [
+        "review",
+        "review",
+        "review",
+        "pass"
+      ],
+      "cell_upscale_factors": [
+        2.7334,
+        2.7272,
+        2.7334,
+        2.6699
+      ],
+      "cell_background_sharpness_ratios": [
+        0.1958,
+        0.2857,
+        0.1553,
+        0.4924
+      ],
+      "cell_risk_tags": [
+        [
+          "background_too_soft",
+          "edge_white_fringe"
+        ],
+        [
+          "edge_white_fringe"
+        ],
+        [
+          "background_too_soft",
+          "edge_white_fringe"
+        ],
+        []
+      ]
+    },
+    {
+      "key": "single_grid_default",
+      "label": "1 Image 2 call: default four-grid",
+      "summary": "deliverables\\production_compositing_eval_20260721\\10_four_grid_single_background_call\\summary.json",
+      "preview": "deliverables\\production_compositing_eval_20260721\\10_four_grid_single_background_call\\reassembled_preview.png",
+      "status": "fail",
+      "risk_tags": [
+        "background_resolution_insufficient"
+      ],
+      "model_call_accounting": {
+        "cutout": 1,
+        "background_generation": 1,
+        "total": 2
+      },
+      "cell_statuses": [
+        "fail",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "cell_upscale_factors": [
+        6.7565,
+        6.7565,
+        6.6145,
+        6.6145
+      ],
+      "cell_background_sharpness_ratios": [
+        0.018,
+        0.0181,
+        0.0175,
+        0.0345
+      ],
+      "cell_risk_tags": [
+        [
+          "background_requires_extreme_upscale",
+          "background_severely_too_soft",
+          "edge_white_fringe"
+        ],
+        [
+          "background_requires_extreme_upscale",
+          "background_severely_too_soft",
+          "edge_white_fringe"
+        ],
+        [
+          "background_requires_extreme_upscale",
+          "background_severely_too_soft",
+          "edge_white_fringe"
+        ],
+        [
+          "background_requires_extreme_upscale",
+          "background_severely_too_soft"
+        ]
+      ]
+    },
+    {
+      "key": "single_grid_requested_hd",
+      "label": "1 Image 2 call: requested HD, channel downgraded",
+      "summary": "deliverables\\production_compositing_eval_20260721\\11_four_grid_single_background_requested_hd\\summary.json",
+      "preview": "deliverables\\production_compositing_eval_20260721\\11_four_grid_single_background_requested_hd\\reassembled_preview.png",
+      "status": "fail",
+      "risk_tags": [
+        "background_resolution_insufficient"
+      ],
+      "model_call_accounting": {
+        "cutout": 1,
+        "background_generation": 1,
+        "total": 2
+      },
+      "cell_statuses": [
+        "fail",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "cell_upscale_factors": [
+        5.4758,
+        5.4758,
+        5.4668,
+        5.3538
+      ],
+      "cell_background_sharpness_ratios": [
+        0.0219,
+        0.0345,
+        0.0311,
+        0.0772
+      ],
+      "cell_risk_tags": [
+        [
+          "background_requires_extreme_upscale",
+          "background_severely_too_soft",
+          "edge_white_fringe"
+        ],
+        [
+          "background_requires_extreme_upscale",
+          "background_severely_too_soft",
+          "edge_white_fringe"
+        ],
+        [
+          "background_requires_extreme_upscale",
+          "background_severely_too_soft",
+          "edge_white_fringe"
+        ],
+        [
+          "background_requires_extreme_upscale",
+          "background_severely_too_soft"
+        ]
+      ]
+    }
+  ],
+  "conclusion": {
+    "production_candidate": "four_independent",
+    "single_call_grid_ready": false,
+    "single_call_blocker": "The current Image 2 channel returns too few pixels per quadrant, forcing 5.35x-6.76x enlargement before compositing."
+  }
+}

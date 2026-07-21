@@ -1,0 +1,372 @@
+{
+  "train_images_requested": 1342,
+  "images_scanned": 1342,
+  "errors": 0,
+  "strict_candidate_count": 3,
+  "moderate_candidate_count": 4,
+  "strict_rule": "border_green>=0.60, full_green>=0.25, mean_green_excess>=28",
+  "moderate_rule": "border_green>=0.35, full_green>=0.12, mean_green_excess>=22",
+  "top_20": [
+    {
+      "id": "CUTOUT_000418",
+      "path": "E:\\新建文件夹\\得物生图_local_master\\data\\training_datasets\\cutout_2026-06-23_snapshot\\originals\\CUTOUT_000418.jpg",
+      "width_sample": 280,
+      "height_sample": 420,
+      "border_green_fraction": 0.623891,
+      "border_vivid_green_fraction": 0.425466,
+      "full_green_fraction": 0.479677,
+      "full_vivid_green_fraction": 0.332577,
+      "mean_green_excess": 36.93,
+      "green_color_std": 32.546,
+      "median_green_rgb": [
+        109.0,
+        152.0,
+        59.0
+      ],
+      "score": 0.52369
+    },
+    {
+      "id": "CUTOUT_000417",
+      "path": "E:\\新建文件夹\\得物生图_local_master\\data\\training_datasets\\cutout_2026-06-23_snapshot\\originals\\CUTOUT_000417.jpg",
+      "width_sample": 280,
+      "height_sample": 420,
+      "border_green_fraction": 0.629215,
+      "border_vivid_green_fraction": 0.466948,
+      "full_green_fraction": 0.403852,
+      "full_vivid_green_fraction": 0.281905,
+      "mean_green_excess": 37.657,
+      "green_color_std": 25.807,
+      "median_green_rgb": [
+        98.0,
+        138.0,
+        51.0
+      ],
+      "score": 0.518356
+    },
+    {
+      "id": "CUTOUT_000419",
+      "path": "E:\\新建文件夹\\得物生图_local_master\\data\\training_datasets\\cutout_2026-06-23_snapshot\\originals\\CUTOUT_000419.jpg",
+      "width_sample": 280,
+      "height_sample": 420,
+      "border_green_fraction": 0.652978,
+      "border_vivid_green_fraction": 0.412738,
+      "full_green_fraction": 0.395782,
+      "full_vivid_green_fraction": 0.199864,
+      "mean_green_excess": 36.48,
+      "green_color_std": 28.117,
+      "median_green_rgb": [
+        90.0,
+        131.0,
+        45.0
+      ],
+      "score": 0.511573
+    },
+    {
+      "id": "CUTOUT_000414",
+      "path": "E:\\新建文件夹\\得物生图_local_master\\data\\training_datasets\\cutout_2026-06-23_snapshot\\originals\\CUTOUT_000414.jpg",
+      "width_sample": 280,
+      "height_sample": 420,
+      "border_green_fraction": 0.366266,
+      "border_vivid_green_fraction": 0.232198,
+      "full_green_fraction": 0.233724,
+      "full_vivid_green_fraction": 0.109337,
+      "mean_green_excess": 33.002,
+      "green_color_std": 19.422,
+      "median_green_rgb": [
+        88.0,
+        124.0,
+        44.0
+      ],
+      "score": 0.291007
+    },
+    {
+      "id": "CUTOUT_000416",
+      "path": "E:\\新建文件夹\\得物生图_local_master\\data\\training_datasets\\cutout_2026-06-23_snapshot\\originals\\CUTOUT_000416.jpg",
+      "width_sample": 280,
+      "height_sample": 420,
+      "border_green_fraction": 0.344637,
+      "border_vivid_green_fraction": 0.237772,
+      "full_green_fraction": 0.243835,
+      "full_vivid_green_fraction": 0.124541,
+      "mean_green_excess": 33.949,
+      "green_color_std": 18.648,
+      "median_green_rgb": [
+        87.0,
+        124.0,
+        44.0
+      ],
+      "score": 0.284127
+    },
+    {
+      "id": "CUTOUT_000415",
+      "path": "E:\\新建文件夹\\得物生图_local_master\\data\\training_datasets\\cutout_2026-06-23_snapshot\\originals\\CUTOUT_000415.jpg",
+      "width_sample": 280,
+      "height_sample": 420,
+      "border_green_fraction": 0.308951,
+      "border_vivid_green_fraction": 0.175688,
+      "full_green_fraction": 0.198129,
+      "full_vivid_green_fraction": 0.071896,
+      "mean_green_excess": 31.918,
+      "green_color_std": 17.053,
+      "median_green_rgb": [
+        78.0,
+        113.0,
+        35.0
+      ],
+      "score": 0.240613
+    },
+    {
+      "id": "CUTOUT_000440",
+      "path": "E:\\新建文件夹\\得物生图_local_master\\data\\training_datasets\\cutout_2026-06-23_snapshot\\originals\\CUTOUT_000440.jpg",
+      "width_sample": 280,
+      "height_sample": 420,
+      "border_green_fraction": 0.29004,
+      "border_vivid_green_fraction": 0.103649,
+      "full_green_fraction": 0.157823,
+      "full_vivid_green_fraction": 0.038716,
+      "mean_green_excess": 30.341,
+      "green_color_std": 11.208,
+      "median_green_rgb": [
+        70.0,
+        102.0,
+        28.0
+      ],
+      "score": 0.20692
+    },
+    {
+      "id": "CUTOUT_000443",
+      "path": "E:\\新建文件夹\\得物生图_local_master\\data\\training_datasets\\cutout_2026-06-23_snapshot\\originals\\CUTOUT_000443.jpg",
+      "width_sample": 280,
+      "height_sample": 420,
+      "border_green_fraction": 0.291038,
+      "border_vivid_green_fraction": 0.104869,
+      "full_green_fraction": 0.152338,
+      "full_vivid_green_fraction": 0.037092,
+      "mean_green_excess": 30.389,
+      "green_color_std": 11.504,
+      "median_green_rgb": [
+        69.0,
+        101.0,
+        28.0
+      ],
+      "score": 0.206428
+    },
+    {
+      "id": "CUTOUT_000442",
+      "path": "E:\\新建文件夹\\得物生图_local_master\\data\\training_datasets\\cutout_2026-06-23_snapshot\\originals\\CUTOUT_000442.jpg",
+      "width_sample": 280,
+      "height_sample": 420,
+      "border_green_fraction": 0.265778,
+      "border_vivid_green_fraction": 0.137755,
+      "full_green_fraction": 0.148707,
+      "full_vivid_green_fraction": 0.050944,
+      "mean_green_excess": 31.312,
+      "green_color_std": 12.228,
+      "median_green_rgb": [
+        76.0,
+        109.0,
+        33.0
+      ],
+      "score": 0.199915
+    },
+    {
+      "id": "CUTOUT_000412",
+      "path": "E:\\新建文件夹\\得物生图_local_master\\data\\training_datasets\\cutout_2026-06-23_snapshot\\originals\\CUTOUT_000412.jpg",
+      "width_sample": 280,
+      "height_sample": 420,
+      "border_green_fraction": 0.261202,
+      "border_vivid_green_fraction": 0.080302,
+      "full_green_fraction": 0.138044,
+      "full_vivid_green_fraction": 0.027338,
+      "mean_green_excess": 29.845,
+      "green_color_std": 11.081,
+      "median_green_rgb": [
+        69.0,
+        100.0,
+        28.0
+      ],
+      "score": 0.182412
+    },
+    {
+      "id": "CUTOUT_000413",
+      "path": "E:\\新建文件夹\\得物生图_local_master\\data\\training_datasets\\cutout_2026-06-23_snapshot\\originals\\CUTOUT_000413.jpg",
+      "width_sample": 280,
+      "height_sample": 420,
+      "border_green_fraction": 0.245979,
+      "border_vivid_green_fraction": 0.092364,
+      "full_green_fraction": 0.130094,
+      "full_vivid_green_fraction": 0.033112,
+      "mean_green_excess": 30.338,
+      "green_color_std": 12.143,
+      "median_green_rgb": [
+        70.0,
+        102.0,
+        28.0
+      ],
+      "score": 0.175519
+    },
+    {
+      "id": "CUTOUT_000410",
+      "path": "E:\\新建文件夹\\得物生图_local_master\\data\\training_datasets\\cutout_2026-06-23_snapshot\\originals\\CUTOUT_000410.jpg",
+      "width_sample": 280,
+      "height_sample": 420,
+      "border_green_fraction": 0.251775,
+      "border_vivid_green_fraction": 0.067519,
+      "full_green_fraction": 0.135289,
+      "full_vivid_green_fraction": 0.023359,
+      "mean_green_excess": 29.893,
+      "green_color_std": 10.326,
+      "median_green_rgb": [
+        67.0,
+        98.0,
+        27.0
+      ],
+      "score": 0.174193
+    },
+    {
+      "id": "CUTOUT_000441",
+      "path": "E:\\新建文件夹\\得物生图_local_master\\data\\training_datasets\\cutout_2026-06-23_snapshot\\originals\\CUTOUT_000441.jpg",
+      "width_sample": 280,
+      "height_sample": 420,
+      "border_green_fraction": 0.247366,
+      "border_vivid_green_fraction": 0.074007,
+      "full_green_fraction": 0.139345,
+      "full_vivid_green_fraction": 0.025978,
+      "mean_green_excess": 29.913,
+      "green_color_std": 11.493,
+      "median_green_rgb": [
+        68.0,
+        99.0,
+        27.0
+      ],
+      "score": 0.174013
+    },
+    {
+      "id": "CUTOUT_000411",
+      "path": "E:\\新建文件夹\\得物生图_local_master\\data\\training_datasets\\cutout_2026-06-23_snapshot\\originals\\CUTOUT_000411.jpg",
+      "width_sample": 280,
+      "height_sample": 420,
+      "border_green_fraction": 0.242596,
+      "border_vivid_green_fraction": 0.064191,
+      "full_green_fraction": 0.127832,
+      "full_vivid_green_fraction": 0.021692,
+      "mean_green_excess": 29.643,
+      "green_color_std": 10.652,
+      "median_green_rgb": [
+        68.0,
+        98.0,
+        28.0
+      ],
+      "score": 0.167064
+    },
+    {
+      "id": "CUTOUT_000550",
+      "path": "E:\\新建文件夹\\得物生图_local_master\\data\\training_datasets\\cutout_2026-06-23_snapshot\\originals\\CUTOUT_000550.jpg",
+      "width_sample": 280,
+      "height_sample": 420,
+      "border_green_fraction": 0.104758,
+      "border_vivid_green_fraction": 0.0,
+      "full_green_fraction": 0.043061,
+      "full_vivid_green_fraction": 0.0,
+      "mean_green_excess": 20.96,
+      "green_color_std": 33.814,
+      "median_green_rgb": [
+        182.0,
+        202.0,
+        130.5
+      ],
+      "score": 0.062166
+    },
+    {
+      "id": "CUTOUT_000562",
+      "path": "E:\\新建文件夹\\得物生图_local_master\\data\\training_datasets\\cutout_2026-06-23_snapshot\\originals\\CUTOUT_000562.jpg",
+      "width_sample": 280,
+      "height_sample": 420,
+      "border_green_fraction": 0.047388,
+      "border_vivid_green_fraction": 0.0,
+      "full_green_fraction": 0.159158,
+      "full_vivid_green_fraction": 0.0,
+      "mean_green_excess": 19.073,
+      "green_color_std": 14.596,
+      "median_green_rgb": [
+        151.0,
+        170.0,
+        93.0
+      ],
+      "score": 0.056563
+    },
+    {
+      "id": "CUTOUT_000549",
+      "path": "E:\\新建文件夹\\得物生图_local_master\\data\\training_datasets\\cutout_2026-06-23_snapshot\\originals\\CUTOUT_000549.jpg",
+      "width_sample": 280,
+      "height_sample": 420,
+      "border_green_fraction": 0.092447,
+      "border_vivid_green_fraction": 0.0,
+      "full_green_fraction": 0.040799,
+      "full_vivid_green_fraction": 0.0,
+      "mean_green_excess": 21.207,
+      "green_color_std": 29.008,
+      "median_green_rgb": [
+        181.0,
+        201.0,
+        113.0
+      ],
+      "score": 0.055667
+    },
+    {
+      "id": "CUTOUT_000447",
+      "path": "E:\\新建文件夹\\得物生图_local_master\\data\\training_datasets\\cutout_2026-06-23_snapshot\\originals\\CUTOUT_000447.jpg",
+      "width_sample": 280,
+      "height_sample": 420,
+      "border_green_fraction": 0.087955,
+      "border_vivid_green_fraction": 0.002246,
+      "full_green_fraction": 0.045119,
+      "full_vivid_green_fraction": 0.00352,
+      "mean_green_excess": 24.28,
+      "green_color_std": 43.298,
+      "median_green_rgb": [
+        123.0,
+        150.0,
+        39.0
+      ],
+      "score": 0.05422
+    },
+    {
+      "id": "CUTOUT_000446",
+      "path": "E:\\新建文件夹\\得物生图_local_master\\data\\training_datasets\\cutout_2026-06-23_snapshot\\originals\\CUTOUT_000446.jpg",
+      "width_sample": 280,
+      "height_sample": 420,
+      "border_green_fraction": 0.082603,
+      "border_vivid_green_fraction": 0.000499,
+      "full_green_fraction": 0.032976,
+      "full_vivid_green_fraction": 0.000213,
+      "mean_green_excess": 24.284,
+      "green_color_std": 43.76,
+      "median_green_rgb": [
+        72.0,
+        98.0,
+        44.0
+      ],
+      "score": 0.048481
+    },
+    {
+      "id": "CUTOUT_000445",
+      "path": "E:\\新建文件夹\\得物生图_local_master\\data\\training_datasets\\cutout_2026-06-23_snapshot\\originals\\CUTOUT_000445.jpg",
+      "width_sample": 280,
+      "height_sample": 420,
+      "border_green_fraction": 0.066715,
+      "border_vivid_green_fraction": 0.005241,
+      "full_green_fraction": 0.050799,
+      "full_vivid_green_fraction": 0.005434,
+      "mean_green_excess": 25.322,
+      "green_color_std": 36.93,
+      "median_green_rgb": [
+        76.5,
+        101.0,
+        31.0
+      ],
+      "score": 0.045578
+    }
+  ],
+  "elapsed_seconds": 326.54
+}

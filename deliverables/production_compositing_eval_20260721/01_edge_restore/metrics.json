@@ -1,0 +1,210 @@
+{
+  "date": "2026-07-21",
+  "elapsed_seconds": 97.608,
+  "rows": [
+    {
+      "kind": "white",
+      "source": "D:\\Toni\\code\\得物生图\\deliverables\\cutout_1_1_white_screen_test_20260717\\w0_baseline_cuda\\rgba\\single_04010758_rgba.png",
+      "output": "D:\\Toni\\code\\得物生图\\deliverables\\production_compositing_eval_20260721\\01_edge_restore\\white\\rgba\\single_04010758_rgba_restored.png",
+      "seconds": 7.07,
+      "screen_type": "white",
+      "screen_rgb": [
+        237.32,
+        236.66,
+        242.31
+      ],
+      "green_residue_before": 0.0002,
+      "green_residue_after": 0.0011,
+      "alpha_area_ratio": 1.0,
+      "changed_rgb_pixels": 69299,
+      "changed_opaque_pixels": 0
+    },
+    {
+      "kind": "white",
+      "source": "D:\\Toni\\code\\得物生图\\deliverables\\cutout_1_1_white_screen_test_20260717\\w0_baseline_cuda\\rgba\\single_04010761_rgba.png",
+      "output": "D:\\Toni\\code\\得物生图\\deliverables\\production_compositing_eval_20260721\\01_edge_restore\\white\\rgba\\single_04010761_rgba_restored.png",
+      "seconds": 9.621,
+      "screen_type": "white",
+      "screen_rgb": [
+        238.26,
+        237.45,
+        243.0
+      ],
+      "green_residue_before": 0.0003,
+      "green_residue_after": 0.0012,
+      "alpha_area_ratio": 1.0,
+      "changed_rgb_pixels": 63425,
+      "changed_opaque_pixels": 0
+    },
+    {
+      "kind": "white",
+      "source": "D:\\Toni\\code\\得物生图\\deliverables\\cutout_1_1_white_screen_test_20260717\\w0_baseline_cuda\\rgba\\single_04010762_rgba.png",
+      "output": "D:\\Toni\\code\\得物生图\\deliverables\\production_compositing_eval_20260721\\01_edge_restore\\white\\rgba\\single_04010762_rgba_restored.png",
+      "seconds": 9.538,
+      "screen_type": "white",
+      "screen_rgb": [
+        227.86,
+        224.15,
+        228.71
+      ],
+      "green_residue_before": 0.0006,
+      "green_residue_after": 0.0026,
+      "alpha_area_ratio": 1.0,
+      "changed_rgb_pixels": 81315,
+      "changed_opaque_pixels": 0
+    },
+    {
+      "kind": "white",
+      "source": "D:\\Toni\\code\\得物生图\\deliverables\\cutout_1_1_white_screen_test_20260717\\w0_baseline_cuda\\rgba\\single_04010763_rgba.png",
+      "output": "D:\\Toni\\code\\得物生图\\deliverables\\production_compositing_eval_20260721\\01_edge_restore\\white\\rgba\\single_04010763_rgba_restored.png",
+      "seconds": 9.027,
+      "screen_type": "white",
+      "screen_rgb": [
+        229.51,
+        225.46,
+        230.0
+      ],
+      "green_residue_before": 0.0073,
+      "green_residue_after": 0.0095,
+      "alpha_area_ratio": 1.0,
+      "changed_rgb_pixels": 84485,
+      "changed_opaque_pixels": 0
+    },
+    {
+      "kind": "white",
+      "source": "D:\\Toni\\code\\得物生图\\deliverables\\cutout_1_1_white_screen_test_20260717\\w0_baseline_cuda\\rgba\\single_04010764_rgba.png",
+      "output": "D:\\Toni\\code\\得物生图\\deliverables\\production_compositing_eval_20260721\\01_edge_restore\\white\\rgba\\single_04010764_rgba_restored.png",
+      "seconds": 8.899,
+      "screen_type": "white",
+      "screen_rgb": [
+        228.03,
+        224.41,
+        229.03
+      ],
+      "green_residue_before": 0.002,
+      "green_residue_after": 0.0031,
+      "alpha_area_ratio": 1.0,
+      "changed_rgb_pixels": 72021,
+      "changed_opaque_pixels": 0
+    },
+    {
+      "kind": "white",
+      "source": "D:\\Toni\\code\\得物生图\\deliverables\\cutout_1_1_white_screen_test_20260717\\w0_baseline_cuda\\rgba\\single_04010765_rgba.png",
+      "output": "D:\\Toni\\code\\得物生图\\deliverables\\production_compositing_eval_20260721\\01_edge_restore\\white\\rgba\\single_04010765_rgba_restored.png",
+      "seconds": 8.753,
+      "screen_type": "white",
+      "screen_rgb": [
+        227.78,
+        224.12,
+        228.7
+      ],
+      "green_residue_before": 0.0004,
+      "green_residue_after": 0.0012,
+      "alpha_area_ratio": 1.0,
+      "changed_rgb_pixels": 81271,
+      "changed_opaque_pixels": 0
+    },
+    {
+      "kind": "white",
+      "source": "D:\\Toni\\code\\得物生图\\deliverables\\cutout_1_1_white_screen_test_20260717\\w0_baseline_cuda\\rgba\\single_04010766_rgba.png",
+      "output": "D:\\Toni\\code\\得物生图\\deliverables\\production_compositing_eval_20260721\\01_edge_restore\\white\\rgba\\single_04010766_rgba_restored.png",
+      "seconds": 9.624,
+      "screen_type": "white",
+      "screen_rgb": [
+        230.37,
+        225.94,
+        231.05
+      ],
+      "green_residue_before": 0.0,
+      "green_residue_after": 0.0001,
+      "alpha_area_ratio": 1.0,
+      "changed_rgb_pixels": 83351,
+      "changed_opaque_pixels": 0
+    },
+    {
+      "kind": "white",
+      "source": "D:\\Toni\\code\\得物生图\\deliverables\\cutout_1_1_white_screen_test_20260717\\w0_baseline_cuda\\rgba\\single_04010767_rgba.png",
+      "output": "D:\\Toni\\code\\得物生图\\deliverables\\production_compositing_eval_20260721\\01_edge_restore\\white\\rgba\\single_04010767_rgba_restored.png",
+      "seconds": 9.441,
+      "screen_type": "white",
+      "screen_rgb": [
+        224.14,
+        220.14,
+        225.19
+      ],
+      "green_residue_before": 0.0001,
+      "green_residue_after": 0.0005,
+      "alpha_area_ratio": 1.0,
+      "changed_rgb_pixels": 56542,
+      "changed_opaque_pixels": 0
+    },
+    {
+      "kind": "green",
+      "source": "D:\\Toni\\code\\得物生图\\deliverables\\cutout_1_1_four_grid_test_20260716\\three_way_tuning_v4\\methods\\baseline\\bottom_left.png",
+      "output": "D:\\Toni\\code\\得物生图\\deliverables\\production_compositing_eval_20260721\\01_edge_restore\\green\\rgba\\bottom_left_restored.png",
+      "seconds": 1.493,
+      "screen_type": "green",
+      "screen_rgb": [
+        24.0,
+        185.0,
+        41.0
+      ],
+      "green_residue_before": 46.2954,
+      "green_residue_after": 5.0638,
+      "alpha_area_ratio": 0.999352,
+      "changed_rgb_pixels": 56815,
+      "changed_opaque_pixels": 285
+    },
+    {
+      "kind": "green",
+      "source": "D:\\Toni\\code\\得物生图\\deliverables\\cutout_1_1_four_grid_test_20260716\\three_way_tuning_v4\\methods\\baseline\\bottom_right.png",
+      "output": "D:\\Toni\\code\\得物生图\\deliverables\\production_compositing_eval_20260721\\01_edge_restore\\green\\rgba\\bottom_right_restored.png",
+      "seconds": 1.369,
+      "screen_type": "green",
+      "screen_rgb": [
+        48.0,
+        155.0,
+        62.3
+      ],
+      "green_residue_before": 38.9563,
+      "green_residue_after": 5.4644,
+      "alpha_area_ratio": 0.996971,
+      "changed_rgb_pixels": 86376,
+      "changed_opaque_pixels": 57
+    },
+    {
+      "kind": "green",
+      "source": "D:\\Toni\\code\\得物生图\\deliverables\\cutout_1_1_four_grid_test_20260716\\three_way_tuning_v4\\methods\\baseline\\top_left.png",
+      "output": "D:\\Toni\\code\\得物生图\\deliverables\\production_compositing_eval_20260721\\01_edge_restore\\green\\rgba\\top_left_restored.png",
+      "seconds": 1.337,
+      "screen_type": "green",
+      "screen_rgb": [
+        11.75,
+        135.73,
+        49.0
+      ],
+      "green_residue_before": 37.5106,
+      "green_residue_after": 5.1412,
+      "alpha_area_ratio": 0.999582,
+      "changed_rgb_pixels": 50063,
+      "changed_opaque_pixels": 476
+    },
+    {
+      "kind": "green",
+      "source": "D:\\Toni\\code\\得物生图\\deliverables\\cutout_1_1_four_grid_test_20260716\\three_way_tuning_v4\\methods\\baseline\\top_right.png",
+      "output": "D:\\Toni\\code\\得物生图\\deliverables\\production_compositing_eval_20260721\\01_edge_restore\\green\\rgba\\top_right_restored.png",
+      "seconds": 1.521,
+      "screen_type": "green",
+      "screen_rgb": [
+        11.0,
+        147.0,
+        51.12
+      ],
+      "green_residue_before": 35.6697,
+      "green_residue_after": 4.7033,
+      "alpha_area_ratio": 0.999471,
+      "changed_rgb_pixels": 47147,
+      "changed_opaque_pixels": 803
+    }
+  ]
+}

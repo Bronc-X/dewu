@@ -1,0 +1,53 @@
+[
+  {
+    "label": "full_body",
+    "camera_profile": "full_body",
+    "color_shift_a": 2.0,
+    "color_shift_b": -7.0,
+    "luma_shift": 0.0,
+    "foreground_sharpness": 387.364,
+    "background_sharpness_before": 16.121,
+    "background_sharpness_after": 24.733,
+    "target_background_sharpness": 123.957,
+    "foreground_grain": 2.641,
+    "background_grain_before": 1.581,
+    "background_grain_after": 1.581,
+    "foreground_core_mae": 0.0081,
+    "foreground_core_max_abs_delta": 3,
+    "elapsed_seconds": 18.68
+  },
+  {
+    "label": "half_body_legs",
+    "camera_profile": "half_body_legs",
+    "color_shift_a": 5.0,
+    "color_shift_b": -7.0,
+    "luma_shift": 0.0,
+    "foreground_sharpness": 682.374,
+    "background_sharpness_before": 12.274,
+    "background_sharpness_after": 20.212,
+    "target_background_sharpness": 180.0,
+    "foreground_grain": 2.57,
+    "background_grain_before": 0.829,
+    "background_grain_after": 1.235,
+    "foreground_core_mae": 0.0063,
+    "foreground_core_max_abs_delta": 3,
+    "elapsed_seconds": 22.565
+  },
+  {
+    "label": "shoe_closeup",
+    "camera_profile": "shoe_closeup",
+    "color_shift_a": 4.0,
+    "color_shift_b": 1.0,
+    "luma_shift": 0.0,
+    "foreground_sharpness": 141.958,
+    "background_sharpness_before": 23.757,
+    "background_sharpness_after": 45.544,
+    "target_background_sharpness": 96.532,
+    "foreground_grain": 1.856,
+    "background_grain_before": 2.056,
+    "background_grain_after": 2.056,
+    "foreground_core_mae": 0.006,
+    "foreground_core_max_abs_delta": 4,
+    "elapsed_seconds": 23.331
+  }
+]

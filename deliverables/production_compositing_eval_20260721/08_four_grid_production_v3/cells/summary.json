@@ -1,0 +1,276 @@
+{
+  "input": "deliverables\\production_compositing_eval_20260721\\08_four_grid_production_v3\\grid_02_gap_4_restored_v3.png",
+  "working_input": "deliverables\\production_compositing_eval_20260721\\08_four_grid_production_v3\\cells\\cleaned_grid_rgba.png",
+  "model_calls_before_split": 1,
+  "background_generation_calls": 4,
+  "background_source": "independent_images",
+  "model_call_accounting": {
+    "cutout": 1,
+    "background_generation": 4,
+    "total": 5
+  },
+  "layout": {
+    "boxes": [
+      [
+        0,
+        0,
+        2799,
+        4189
+      ],
+      [
+        2906,
+        0,
+        5584,
+        4189
+      ],
+      [
+        0,
+        4271,
+        2799,
+        8372
+      ],
+      [
+        2906,
+        4271,
+        5584,
+        8372
+      ]
+    ],
+    "vertical_separator": [
+      2799,
+      2906
+    ],
+    "horizontal_separator": [
+      4189,
+      4271
+    ],
+    "has_gaps": true,
+    "separator_alpha_ratio_before": 0.017042,
+    "separator_alpha_ratio_after": 0.0,
+    "separator_alpha_pixels_cleared": 300168
+  },
+  "status": "review",
+  "risk_tags": [],
+  "repairs": [
+    "separator_alpha_cleared"
+  ],
+  "cells": [
+    {
+      "slot": "top_left",
+      "box": [
+        0,
+        0,
+        2799,
+        4189
+      ],
+      "occupied": true,
+      "alpha_coverage": 0.141532,
+      "background": "deliverables\\production_compositing_eval_20260721\\04_image2_v4\\background_full_body_v4.png",
+      "status": "review",
+      "risk_tags": [
+        "background_too_soft",
+        "edge_white_fringe"
+      ],
+      "opaque_core_mae": 0.01618,
+      "opaque_core_max_abs_delta": 3,
+      "contact_count": 1,
+      "contact_confidence": 1.0,
+      "alpha_transition_ratio": 0.017363,
+      "screen_type": "white",
+      "green_spill_score": 0.015,
+      "white_fringe_score": 0.62,
+      "background_sharpness_ratio": 0.1958,
+      "background_preflight": {
+        "status": "pass",
+        "risk_tags": [],
+        "input_size": [
+          1024,
+          1536
+        ],
+        "target_size": [
+          2799,
+          4189
+        ],
+        "cover_scale": 2.7334,
+        "upscale_factor": 2.7334,
+        "source_pixel_ratio": 0.133843
+      },
+      "optical_metrics": {
+        "camera_profile": "full_body",
+        "color_shift_a": 2.0,
+        "color_shift_b": -7.0,
+        "luma_shift": 0.0,
+        "foreground_sharpness": 397.748,
+        "background_sharpness_before": 16.18,
+        "background_sharpness_after": 24.924,
+        "target_background_sharpness": 127.279,
+        "foreground_grain": 2.743,
+        "background_grain_before": 1.58,
+        "background_grain_after": 1.58
+      },
+      "final": "deliverables\\production_compositing_eval_20260721\\08_four_grid_production_v3\\cells\\01_top_left\\final.png"
+    },
+    {
+      "slot": "top_right",
+      "box": [
+        2906,
+        0,
+        5584,
+        4189
+      ],
+      "occupied": true,
+      "alpha_coverage": 0.128428,
+      "background": "deliverables\\production_compositing_eval_20260721\\04_image2_v4\\background_full_body_alt_v4.png",
+      "status": "review",
+      "risk_tags": [
+        "edge_white_fringe"
+      ],
+      "opaque_core_mae": 0.02278,
+      "opaque_core_max_abs_delta": 3,
+      "contact_count": 1,
+      "contact_confidence": 1.0,
+      "alpha_transition_ratio": 0.016428,
+      "screen_type": "white",
+      "green_spill_score": 0.0131,
+      "white_fringe_score": 0.5986,
+      "background_sharpness_ratio": 0.2857,
+      "background_preflight": {
+        "status": "pass",
+        "risk_tags": [],
+        "input_size": [
+          1024,
+          1536
+        ],
+        "target_size": [
+          2678,
+          4189
+        ],
+        "cover_scale": 2.7272,
+        "upscale_factor": 2.7272,
+        "source_pixel_ratio": 0.13445
+      },
+      "optical_metrics": {
+        "camera_profile": "full_body",
+        "color_shift_a": 3.0,
+        "color_shift_b": -7.0,
+        "luma_shift": 0.0,
+        "foreground_sharpness": 437.054,
+        "background_sharpness_before": 19.745,
+        "background_sharpness_after": 39.962,
+        "target_background_sharpness": 139.857,
+        "foreground_grain": 2.886,
+        "background_grain_before": 1.674,
+        "background_grain_after": 1.674
+      },
+      "final": "deliverables\\production_compositing_eval_20260721\\08_four_grid_production_v3\\cells\\02_top_right\\final.png"
+    },
+    {
+      "slot": "bottom_left",
+      "box": [
+        0,
+        4271,
+        2799,
+        8372
+      ],
+      "occupied": true,
+      "alpha_coverage": 0.329807,
+      "background": "deliverables\\production_compositing_eval_20260721\\04_image2_v4\\background_half_body_legs_v4.png",
+      "status": "review",
+      "risk_tags": [
+        "background_too_soft",
+        "edge_white_fringe"
+      ],
+      "opaque_core_mae": 0.01067,
+      "opaque_core_max_abs_delta": 4,
+      "contact_count": 2,
+      "contact_confidence": 0.7396,
+      "alpha_transition_ratio": 0.026967,
+      "screen_type": "white",
+      "green_spill_score": 0.0677,
+      "white_fringe_score": 0.4938,
+      "background_sharpness_ratio": 0.1553,
+      "background_preflight": {
+        "status": "pass",
+        "risk_tags": [],
+        "input_size": [
+          1024,
+          1536
+        ],
+        "target_size": [
+          2799,
+          4101
+        ],
+        "cover_scale": 2.7334,
+        "upscale_factor": 2.7334,
+        "source_pixel_ratio": 0.133843
+      },
+      "optical_metrics": {
+        "camera_profile": "half_body_legs",
+        "color_shift_a": 5.0,
+        "color_shift_b": -7.0,
+        "luma_shift": 0.0,
+        "foreground_sharpness": 769.466,
+        "background_sharpness_before": 15.654,
+        "background_sharpness_after": 27.961,
+        "target_background_sharpness": 180.0,
+        "foreground_grain": 2.651,
+        "background_grain_before": 0.902,
+        "background_grain_after": 1.282
+      },
+      "final": "deliverables\\production_compositing_eval_20260721\\08_four_grid_production_v3\\cells\\03_bottom_left\\final.png"
+    },
+    {
+      "slot": "bottom_right",
+      "box": [
+        2906,
+        4271,
+        5584,
+        8372
+      ],
+      "occupied": true,
+      "alpha_coverage": 0.376635,
+      "background": "deliverables\\production_compositing_eval_20260721\\04_image2_v4\\background_shoe_closeup_v4.png",
+      "status": "pass",
+      "risk_tags": [],
+      "opaque_core_mae": 0.00968,
+      "opaque_core_max_abs_delta": 4,
+      "contact_count": 1,
+      "contact_confidence": 1.0,
+      "alpha_transition_ratio": 0.026752,
+      "screen_type": "white",
+      "green_spill_score": 0.0011,
+      "white_fringe_score": 0.3104,
+      "background_sharpness_ratio": 0.4924,
+      "background_preflight": {
+        "status": "pass",
+        "risk_tags": [],
+        "input_size": [
+          1024,
+          1536
+        ],
+        "target_size": [
+          2678,
+          4101
+        ],
+        "cover_scale": 2.6699,
+        "upscale_factor": 2.6699,
+        "source_pixel_ratio": 0.140282
+      },
+      "optical_metrics": {
+        "camera_profile": "shoe_closeup",
+        "color_shift_a": 5.0,
+        "color_shift_b": 2.0,
+        "luma_shift": 0.0,
+        "foreground_sharpness": 151.822,
+        "background_sharpness_before": 32.209,
+        "background_sharpness_after": 50.832,
+        "target_background_sharpness": 103.239,
+        "foreground_grain": 1.819,
+        "background_grain_before": 2.454,
+        "background_grain_after": 2.454
+      },
+      "final": "deliverables\\production_compositing_eval_20260721\\08_four_grid_production_v3\\cells\\04_bottom_right\\final.png"
+    }
+  ],
+  "preview": "deliverables\\production_compositing_eval_20260721\\08_four_grid_production_v3\\cells\\reassembled_preview.png"
+}

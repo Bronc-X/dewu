@@ -1,0 +1,11 @@
+{
+  "status": "blocked",
+  "reason": "PHOTOROOM_API_KEY is required for PhotoRoom calls.",
+  "background_model": "background-studio-beta-2025-03-17",
+  "planned_real_calls": {
+    "independent_cells": 4,
+    "single_four_grid": 1,
+    "total": 5
+  },
+  "mock_used": false
+}

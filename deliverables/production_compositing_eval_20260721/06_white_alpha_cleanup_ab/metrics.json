@@ -1,0 +1,29 @@
+{
+  "edge": {
+    "screen_type": "white",
+    "screen_rgb": [
+      238.29,
+      237.5,
+      243.07
+    ],
+    "green_residue_before": 0.0008,
+    "green_residue_after": 0.0022,
+    "alpha_area_ratio": 0.99786,
+    "changed_rgb_pixels": 101414,
+    "changed_opaque_pixels": 0
+  },
+  "optical": {
+    "camera_profile": "full_body",
+    "color_shift_a": 3.0,
+    "color_shift_b": -7.0,
+    "luma_shift": 0.0,
+    "foreground_sharpness": 437.905,
+    "background_sharpness_before": 19.736,
+    "background_sharpness_after": 39.932,
+    "target_background_sharpness": 140.13,
+    "foreground_grain": 2.887,
+    "background_grain_before": 1.673,
+    "background_grain_after": 1.673
+  },
+  "elapsed_seconds": 27.387
+}

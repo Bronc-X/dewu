@@ -1,0 +1,50 @@
+[
+  {
+    "label": "full_body",
+    "ground_y": 1418,
+    "contacts": [
+      {
+        "left": 447,
+        "right": 574,
+        "y": 1420,
+        "confidence": 1.0
+      }
+    ],
+    "foreground_max_abs_delta": 0,
+    "shadow_changed_pixels": 9147
+  },
+  {
+    "label": "half_body_legs",
+    "ground_y": 1381,
+    "contacts": [
+      {
+        "left": 163,
+        "right": 297,
+        "y": 1385,
+        "confidence": 1.0
+      },
+      {
+        "left": 575,
+        "right": 704,
+        "y": 1339,
+        "confidence": 0.4929245283018868
+      }
+    ],
+    "foreground_max_abs_delta": 0,
+    "shadow_changed_pixels": 19527
+  },
+  {
+    "label": "shoe_closeup",
+    "ground_y": 1113,
+    "contacts": [
+      {
+        "left": 445,
+        "right": 633,
+        "y": 1116,
+        "confidence": 1.0
+      }
+    ],
+    "foreground_max_abs_delta": 0,
+    "shadow_changed_pixels": 10597
+  }
+]
