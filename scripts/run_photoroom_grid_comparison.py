@@ -16,12 +16,30 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from app.api_clients.photoroom import PhotoRoomClient
 from app.config import settings
+from app.image_ops.composite_qa import evaluate_external_composite
 
 
 EVAL_ROOT = PROJECT_ROOT / "deliverables" / "production_compositing_eval_20260721"
 DEFAULT_SOURCE_DIR = EVAL_ROOT / "08_four_grid_production_v3" / "cells"
 DEFAULT_OUTPUT_DIR = EVAL_ROOT / "13_photoroom_real_api"
 DEFAULT_BACKGROUND_MODEL = "background-studio-beta-2025-03-17"
+REQUEST_POLICY = {
+    "keep_existing_alpha_channel": "auto_for_rgba",
+    "lighting_mode": None,
+    "shadow_mode": None,
+    "reason": "Preserve subject pixels; let the AI background provide scene shadows.",
+}
+QA_CONTRACT = (
+    "output_size",
+    "opaque_subject_change",
+    "background_replacement",
+    "screen_type",
+    "edge_green_spill",
+    "edge_white_fringe",
+    "ground_contact",
+    "contact_shadow",
+    "foreground_background_sharpness",
+)
 CELL_SPECS = (
     (
         "01_top_left",
@@ -83,6 +101,66 @@ def _protect_original_subject(
     }
 
 
+def _evaluate_case_outputs(
+    source_rgba_path: Path,
+    raw_output_path: Path,
+    protected_output_path: Path,
+) -> dict[str, dict[str, object]]:
+    return {
+        "raw": evaluate_external_composite(source_rgba_path, raw_output_path),
+        "protected": evaluate_external_composite(
+            source_rgba_path,
+            protected_output_path,
+        ),
+    }
+
+
+def _summarize_case_results(
+    results: list[dict[str, object]],
+) -> dict[str, object]:
+    independent_statuses = [
+        str(result["qa"]["protected"]["status"])
+        for result in results
+        if str(result["key"]).startswith("independent_")
+    ]
+    single_result = next(
+        (
+            result
+            for result in results
+            if result["key"] == "single_four_grid"
+        ),
+        None,
+    )
+    single_status = (
+        str(single_result["qa"]["protected"]["status"])
+        if single_result
+        else "missing"
+    )
+    raw_failures = sum(
+        str(result["qa"]["raw"]["status"]) == "fail"
+        for result in results
+    )
+    status_score = {"pass": 0, "review": 1, "fail": 2, "missing": 3}
+    independent_score = max(
+        (status_score.get(status, 3) for status in independent_statuses),
+        default=3,
+    )
+    single_score = status_score.get(single_status, 3)
+    if independent_score < single_score:
+        recommended_route = "independent_cells"
+    elif single_score < independent_score:
+        recommended_route = "single_four_grid"
+    else:
+        recommended_route = "manual_review"
+
+    return {
+        "independent_protected_statuses": independent_statuses,
+        "single_grid_protected_status": single_status,
+        "raw_failures": raw_failures,
+        "recommended_route": recommended_route,
+    }
+
+
 async def _run_case(
     client: PhotoRoomClient,
     *,
@@ -98,8 +176,6 @@ async def _run_case(
         source_path,
         raw_output,
         background_prompt=prompt,
-        lighting_mode="ai.auto",
-        shadow_mode="ai.soft",
         remove_background=True,
         reference_box="originalImage",
         padding=0.0,
@@ -109,6 +185,7 @@ async def _run_case(
         raw_output,
         protected_output,
     )
+    qa = _evaluate_case_outputs(source_path, raw_output, protected_output)
     return {
         "key": key,
         "input": str(source_path),
@@ -116,6 +193,7 @@ async def _run_case(
         "raw_output": str(raw_output),
         "protected_output": str(protected_output),
         "protection_metrics": protection_metrics,
+        "qa": qa,
         "call": call,
     }
 
@@ -146,6 +224,8 @@ async def main() -> int:
                 "single_four_grid": 1,
                 "total": 5,
             },
+            "request_policy": REQUEST_POLICY,
+            "qa_contract": QA_CONTRACT,
             "mock_used": False,
         }
         (args.output_dir / "blocked.json").write_text(
@@ -181,7 +261,10 @@ async def main() -> int:
         "mock_used": False,
         "background_model": args.background_model,
         "real_api_calls": 5,
+        "request_policy": REQUEST_POLICY,
+        "qa_contract": QA_CONTRACT,
         "cases": results,
+        "qa_summary": _summarize_case_results(results),
     }
     (args.output_dir / "manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False),

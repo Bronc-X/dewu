@@ -7,5 +7,22 @@
     "single_four_grid": 1,
     "total": 5
   },
+  "request_policy": {
+    "keep_existing_alpha_channel": "auto_for_rgba",
+    "lighting_mode": null,
+    "shadow_mode": null,
+    "reason": "Preserve subject pixels; let the AI background provide scene shadows."
+  },
+  "qa_contract": [
+    "output_size",
+    "opaque_subject_change",
+    "background_replacement",
+    "screen_type",
+    "edge_green_spill",
+    "edge_white_fringe",
+    "ground_contact",
+    "contact_shadow",
+    "foreground_background_sharpness"
+  ],
   "mock_used": false
 }

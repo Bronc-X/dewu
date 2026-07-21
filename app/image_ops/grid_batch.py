@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 
 from app.image_ops.compose import add_contact_shadow, composite_foreground
-from app.image_ops.despill import detect_screen_type_from_rgba
+from app.image_ops.edge_quality import evaluate_cutout_edge_quality
 from app.image_ops.grounding import estimate_ground_contacts
 
 
@@ -188,32 +188,6 @@ def _clear_separator_alpha(
     return Image.fromarray(array, mode="RGBA"), cleared
 
 
-def _green_spill_score(rgba: np.ndarray) -> float:
-    alpha = rgba[:, :, 3].astype(np.float32) / 255.0
-    edge = (alpha > 0.04) & (alpha < 0.94)
-    if edge.sum() < 20:
-        return 0.0
-    rgb = rgba[:, :, :3].astype(np.float32)
-    residue = rgb[:, :, 1] - np.maximum(rgb[:, :, 0], rgb[:, :, 2])
-    return float(np.maximum(residue[edge], 0).mean())
-
-
-def _white_fringe_score(rgba: np.ndarray) -> float:
-    rgb = rgba[:, :, :3].astype(np.float32) / 255.0
-    alpha = rgba[:, :, 3].astype(np.float32) / 255.0
-    low_alpha = (alpha > 0.02) & (alpha < 0.45)
-    if low_alpha.sum() < 20:
-        return 0.0
-    brightness = rgb.mean(axis=2)
-    channel_spread = rgb.max(axis=2) - rgb.min(axis=2)
-    bright_neutral = (
-        (brightness > 0.78)
-        & (channel_spread < 0.13)
-        & low_alpha
-    )
-    return float(bright_neutral.sum() / low_alpha.sum())
-
-
 def _background_resolution_preflight(
     background_path: Path,
     target_size: tuple[int, int],
@@ -265,11 +239,7 @@ def _cell_quality(
     sharpness_target = max(float(optical_metrics["target_background_sharpness"]), 1.0)
     sharpness_ratio = float(optical_metrics["background_sharpness_after"]) / sharpness_target
     transition_ratio = float(((alpha > 8) & (alpha < 245)).mean())
-    green_spill = _green_spill_score(source)
-    normalized_rgb = source[:, :, :3].astype(np.float32) / 255.0
-    normalized_alpha = alpha.astype(np.float32) / 255.0
-    screen_type = detect_screen_type_from_rgba(normalized_rgb, normalized_alpha)
-    white_fringe = _white_fringe_score(source)
+    edge_quality = evaluate_cutout_edge_quality(source)
 
     risk_tags: list[str] = []
     if int(core_delta.max(initial=0)) > 4:
@@ -282,10 +252,7 @@ def _cell_quality(
         risk_tags.append("background_too_soft")
     if transition_ratio > 0.10:
         risk_tags.append("alpha_transition_too_wide")
-    if green_spill > 8.0:
-        risk_tags.append("edge_green_spill")
-    if screen_type == "white" and white_fringe > 0.48:
-        risk_tags.append("edge_white_fringe")
+    risk_tags.extend(edge_quality["risk_tags"])
 
     fatal = {"opaque_subject_changed", "background_severely_too_soft"}
     status = "fail" if fatal.intersection(risk_tags) else ("review" if risk_tags else "pass")
@@ -302,9 +269,9 @@ def _cell_quality(
             4,
         ),
         "alpha_transition_ratio": round(transition_ratio, 6),
-        "screen_type": screen_type,
-        "green_spill_score": round(green_spill, 4),
-        "white_fringe_score": round(white_fringe, 4),
+        "screen_type": edge_quality["screen_type"],
+        "green_spill_score": edge_quality["green_spill_score"],
+        "white_fringe_score": edge_quality["white_fringe_score"],
         "background_sharpness_ratio": round(sharpness_ratio, 4),
     }
 

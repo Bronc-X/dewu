@@ -4,7 +4,7 @@
 
 ## 一句话结论
 
-当前系统已经具备可用的绿幕后处理、真实鞋底接触定位、三层阴影、光学匹配和四宫格自动 QA；但白衣白幕抠图仍未达到生产标准，当前 newapi 通道的单次四宫格背景分辨率也不够。现阶段最稳的生产路线是“四格一次 Cutout + 四张独立背景 + 本地覆盖原始 RGBA 主体”。PhotoRoom 真实 API 对照已准备好，但仍缺 API Key。
+当前系统已经具备可用的绿幕后处理、真实鞋底接触定位、三层阴影、光学匹配和四宫格自动 QA；但白衣白幕抠图仍未达到生产标准，当前 newapi 通道的单次四宫格背景分辨率也不够。现阶段最稳的生产路线是“四格一次 Cutout + 四张独立背景 + 本地覆盖原始 RGBA 主体”。PhotoRoom 真实 API 对照已经具备严格保真请求策略和自动验收契约，但仍缺 API Key。
 
 ## 1. Cutout 1.1 当前能力
 
@@ -96,6 +96,8 @@
 
 OpenAI 官方 `gpt-image-2` 支持自定义尺寸，最长边不超过 `3840px`、总像素不超过 `8,294,400`。因此当前瓶颈是 newapi 通道没有按请求尺寸返回，不是模型官方规格本身。
 
+OpenAI 官方同时说明，`gpt-image-2` 会以高保真方式处理所有输入图，但仍可能在精确构图和结构化布局上出现偏差。高保真输入不等于像素级不变。结合本轮实测，Image 2 更适合生成“没有主体的独立背景”，最终主体仍由本地 RGBA 合成和 QA 保护，而不是让模型直接重绘完整成片。
+
 ### 成本判断
 
 “一次四宫格调用”不等于“四分之一成本”。GPT Image 2 的成本取决于请求尺寸、质量和图像 token。若一次四宫格必须使用接近四张独立图总像素量的 4K 画布，费用未必按调用次数线性下降。
@@ -115,6 +117,9 @@ OpenAI 官方 `gpt-image-2` 支持自定义尺寸，最长边不超过 `3840px`�
 - 阻塞证据：`13_photoroom_real_api/blocked.json`。
 - 专用脚本：`scripts/run_photoroom_grid_comparison.py`。
 - 脚本默认使用 PhotoRoom 当前推荐的高真实感背景模型 `background-studio-beta-2025-03-17`，也可通过 `--background-model` 覆盖。
+- RGBA 输入由客户端自动请求 `keepExistingAlphaChannel=auto`。
+- 严格保真基准不请求 `lighting.mode`，因为 PhotoRoom 官方明确说明 AI Relight 会改变主体颜色。
+- 严格保真基准不额外请求 `shadow.mode`，因为 AI Background 已经生成场景内阴影，避免双重阴影。
 
 脚本拿到 Key 后会真实执行：
 
@@ -122,6 +127,16 @@ OpenAI 官方 `gpt-image-2` 支持自定义尺寸，最长边不超过 `3840px`�
 - 整张四宫格调用：1 次。
 - 合计：5 次。
 - 每个结果同时保留 PhotoRoom 原始输出和重新覆盖原始 RGBA 的严格保真输出。
+- 原始输出和严格保真输出分别执行自动 QA。
+- `manifest.json` 会记录尺寸、主体核心变化、背景替换比例、绿边、白边、接触点、接触阴影和前后景清晰度比例。
+- `qa_summary` 会自动比较“四格独立调用”和“整张四宫格调用”，给出推荐路线。
+
+同一验收器已在现有四个 Image 2 成片上完成现实校准：
+
+- 四格状态恢复为 `review / review / review / pass`。
+- 三个人像格均继承 Cutout 的 `edge_white_fringe`，不会再被误判为通过。
+- 四格接触阴影对比值为 `8 / 12 / 14 / 13`。
+- 不透明主体核心最大变化为 `3 / 3 / 4 / 4`。
 
 ### PhotoRoom 是否支持四格分别生成背景
 
@@ -134,6 +149,8 @@ PhotoRoom 官方批处理 FAQ 明确说明 API 每次只处理一张图，并建
 - 可以做探索性实验。
 - 不能按“四分之一成本”写进生产预算。
 - 正式成本模型仍应按四张独立调用计算，除非真实测试和书面 API 契约证明相反。
+
+按 PhotoRoom 当前官方价格，Image Editing API 为 `$0.10/次`。四格独立调用的背景成本是 `$0.40`，整张四宫格是 `$0.10`，但后者目前没有“四主体分别理解和分别生成”的官方能力保证，不能只看调用价格。
 
 PhotoRoom 还提供 beta `despill=true` 选项，专门处理绿幕颜色污染。拿到 Key 后应把它加入 Cutout 的对照矩阵：同一张绿幕原图分别比较“Cutout 1.1 + 本地恢复”和“PhotoRoom 去背 + despill”，但不能在真实调用前预设胜负。
 
@@ -164,14 +181,17 @@ PhotoRoom 还提供 beta `despill=true` 选项，专门处理绿幕颜色污染�
 1. **PhotoRoom**
    - 最适合先做真实商业基准。
    - 背景测试优先使用 `background-studio-beta-2025-03-17`。
-   - 同时提供去背景、AI 背景、阴影、重光照和放大。
+   - 严格保真路线使用现有 Alpha + AI Background，不叠加会改变主体的 AI Relight，也不叠加第二层 AI Shadow。
    - beta `despill=true` 可以作为绿幕去色污染的直接对照。
+   - 最新 AI Shadows `2026-04-15` 支持方向、强度、柔化和扩散控制，适合“静态背景或检索背景 + 单独加阴影”的路线，不建议与 AI Background 重复叠加。
    - 适合人物和商品，但必须按单图调用做成本测算。
 
-2. **Adobe Firefly Product Composite**
-   - 官方能力最贴近“主体放置、场景生成、阴影和合成控制”。
-   - 值得作为 PhotoRoom 的第二条对照线。
-   - 官方示例更偏独立商品，整个人像上身图需要单独验证。
+2. **Adobe Firefly Object Composite**
+   - 当前官方提供三条不同契约：Generate Object Composite、Precise Composite、Adaptive Composite。
+   - `Precise Composite` 的目标就是在现有背景中保持主体像素级保真，最贴近本项目“主体绝对不变”的硬要求。
+   - `Adaptive Composite` 会调整或重生成主体来追求融合感，不适合作为严格保真主线，但可作为自然度上限对照。
+   - 推荐把“Image 2 生成独立背景 + Adobe Precise Composite”列为 PhotoRoom 之后的第二优先真实测试。
+   - 官方示例仍更偏独立商品，完整人物和白衣边缘需要单独验证。
 
 3. **Bria Product Shot**
    - 适合鞋、包和独立商品。
@@ -227,6 +247,12 @@ PhotoRoom 还提供 beta `despill=true` 选项，专门处理绿幕颜色污染�
 4. 本地重新覆盖原始 RGBA。
 5. 使用场景历史避免连续生成相似灰墙、窗影和空架。
 
+建议实际落成三条可对照的生产路线：
+
+1. **当前主线**：Image 2 独立背景 + 本地三层阴影 + 本地 RGBA 覆盖。
+2. **商业基准**：PhotoRoom Studio AI Background + 现有 Alpha + 自动 QA。
+3. **高保真替代**：Image 2 或真实背景库 + Adobe Precise Composite + 本地 RGBA 最终覆盖。
+
 ## 8. 当前验收状态
 
 ### Pass
@@ -238,6 +264,7 @@ PhotoRoom 还提供 beta `despill=true` 选项，专门处理绿幕颜色污染�
 - 四宫格拆分、空位、间隙和重组。
 - 四宫格背景分辨率自动拦截。
 - 鞋履格 Image 2 背景合成。
+- PhotoRoom raw/protected 双输出自动 QA 契约。
 
 ### Review
 
@@ -270,12 +297,15 @@ PhotoRoom 还提供 beta `despill=true` 选项，专门处理绿幕颜色污染�
 官方资料：
 
 - [OpenAI Image generation](https://developers.openai.com/api/docs/guides/image-generation)
-- [PhotoRoom AI Backgrounds](https://docs.photoroom.com/image-editing-api-plus-plan/ai-tools/ai-backgrounds)
+- [OpenAI GPT Image prompting guide](https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide)
+- [PhotoRoom AI Backgrounds](https://docs.photoroom.com/image-editing-api-plus-plan/ai-backgrounds)
+- [PhotoRoom AI Shadows](https://docs.photoroom.com/image-editing-api-plus-plan/ai-shadows)
+- [PhotoRoom Quickstart and product fidelity](https://docs.photoroom.com/image-editing-api-plus-plan/quickstart-guide)
 - [PhotoRoom Green screen despill](https://docs.photoroom.com/remove-background-api-basic-plan/green-screen-despill)
 - [PhotoRoom Positioning and sizing](https://docs.photoroom.com/image-editing-api-plus-plan/product-tools/positioning-and-sizing)
 - [PhotoRoom Batch processing FAQ](https://docs.photoroom.com/faq/batch-processing)
 - [PhotoRoom Pricing](https://docs.photoroom.com/image-editing-api-plus-plan/pricing)
-- [Adobe Firefly Product Composites](https://developer.adobe.com/firefly-services/docs/firefly-api/guides/concepts/product_composites/)
+- [Adobe Firefly Object Composite](https://developer.adobe.com/firefly-services/docs/firefly-api/guides/how-tos/object-composite/)
 - [Bria Product Shot](https://docs.bria.ai/image-editing-api/generative-ai/product-shot)
 - [Claid Generate Background](https://docs.claid.ai/image-editing-api/image-operations/generative-ai/generate-background)
 - [BiRefNet](https://github.com/zhengpeng7/BiRefNet)
@@ -284,7 +314,7 @@ PhotoRoom 还提供 beta `despill=true` 选项，专门处理绿幕颜色污染�
 
 调研工具状态：
 
-- AnySearch：批量复核曾出现 `Connection Error: Unable to reach the API endpoint.`，随后单条查询成功返回 PhotoRoom Studio 和 `despill=true` 官方资料，当前属于间歇性可用。
+- AnySearch：本轮先出现 `Connection Error: Unable to reach the API endpoint.`，随后单条和一轮批量查询成功返回 PhotoRoom Studio、PhotoRoom 2026 更新和 Adobe Object Composite 官方资料，当前属于间歇性可用。
 - Agent Reach：本机安装损坏，`ModuleNotFoundError: No module named 'agent_reach'`。
 - Agent Reach 的 `mcporter` Exa 备用路径也因无法加载工具元数据而失败。
 - 外部结论因此以各厂商官方文档为主。
