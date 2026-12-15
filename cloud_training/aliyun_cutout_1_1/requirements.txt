@@ -1,0 +1,4 @@
+numpy>=1.26,<3
+pillow>=10,<13
+safetensors>=0.4,<1
+transformers>=4.45,<6

@@ -80,6 +80,16 @@ def _contact_shadow_contrast(output: np.ndarray, alpha: np.ndarray) -> float:
     return float(max(contrasts, default=0.0))
 
 
+def _opaque_core_mask(alpha: np.ndarray) -> np.ndarray:
+    near_opaque = alpha >= 250
+    distance = cv2.distanceTransform(
+        near_opaque.astype(np.uint8),
+        cv2.DIST_L2,
+        5,
+    )
+    return near_opaque & (distance >= 12.0)
+
+
 def evaluate_external_composite(
     source_rgba_path: Path,
     output_path: Path,
@@ -106,7 +116,7 @@ def evaluate_external_composite(
 
     output = np.asarray(output_image, dtype=np.uint8)
     alpha = source[:, :, 3]
-    core = alpha >= 250
+    core = _opaque_core_mask(alpha)
     background = alpha <= 5
     core_delta = np.abs(
         output.astype(np.int16) - source[:, :, :3].astype(np.int16)

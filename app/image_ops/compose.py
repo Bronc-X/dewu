@@ -66,7 +66,7 @@ def _match_foreground_to_background(foreground: Image.Image, background: Image.I
     edge_mix = edge[:, :, None] * 0.50
     rgb = rgb * (1 - edge_mix) + corrected * edge_mix
 
-    rgb[alpha >= 0.98] = original_rgb[alpha >= 0.98]
+    rgb[alpha >= 0.998] = original_rgb[alpha >= 0.998]
     rgba[:, :, :3] = np.clip(rgb, 0, 255)
     return Image.fromarray(rgba.astype(np.uint8), mode="RGBA")
 
@@ -81,7 +81,7 @@ def _wrap_edge_light(foreground: Image.Image, background: Image.Image) -> Image.
     if (alpha > 0.02).sum() < 50:
         return foreground
 
-    soft_edge = ((alpha > 0.03) & (alpha < 0.98)).astype(np.float32)
+    soft_edge = ((alpha > 0.03) & (alpha < 0.998)).astype(np.float32)
     contour = cv2.morphologyEx(
         (alpha > 0.18).astype(np.uint8),
         cv2.MORPH_GRADIENT,
@@ -97,14 +97,70 @@ def _wrap_edge_light(foreground: Image.Image, background: Image.Image) -> Image.
     bg_luma = bg_blur[:, :, 0] * 0.2126 + bg_blur[:, :, 1] * 0.7152 + bg_blur[:, :, 2] * 0.0722
     luma_delta = np.clip(bg_luma - fg_luma, -20, 8)
 
-    wrap_weight = np.clip(edge * alpha * 0.12, 0, 0.12)
-    luma_weight = np.clip(edge * alpha * 0.26, 0, 0.26)
+    opaque = (alpha >= 0.998).astype(np.float32)
+    local_sigma = float(np.clip(min(alpha.shape) * 0.008, 3.0, 18.0))
+    local_support = cv2.GaussianBlur(
+        opaque,
+        (0, 0),
+        sigmaX=local_sigma,
+        sigmaY=local_sigma,
+    )
+    local_channels = []
+    for channel in range(3):
+        numerator = cv2.GaussianBlur(
+            rgb[:, :, channel] * opaque,
+            (0, 0),
+            sigmaX=local_sigma,
+            sigmaY=local_sigma,
+        )
+        local_channels.append(numerator / np.maximum(local_support, 1e-5))
+    local_rgb = np.stack(local_channels, axis=2)
+    color_delta = rgb - local_rgb
+    blue_excess = color_delta[:, :, 2] - np.maximum(
+        color_delta[:, :, 0],
+        color_delta[:, :, 1],
+    )
+    green_excess = color_delta[:, :, 1] - np.maximum(
+        color_delta[:, :, 0],
+        color_delta[:, :, 2],
+    )
+    chroma_spill = np.clip(
+        (np.maximum(blue_excess, green_excess) - 8.0) / 72.0,
+        0.0,
+        1.0,
+    )
+    delta_mean = color_delta.mean(axis=2)
+    delta_spread = color_delta.max(axis=2) - color_delta.min(axis=2)
+    neutral_spill = (
+        np.clip((delta_mean - 16.0) / 72.0, 0.0, 1.0)
+        * (1.0 - np.clip(delta_spread / 56.0, 0.0, 1.0))
+    )
+    local_gate = np.clip(local_support * 7.0, 0.0, 1.0)
+    contamination = np.maximum(chroma_spill, neutral_spill) * local_gate
+    wrap_strength = 0.08 + contamination * 0.26
+    luma_strength = 0.12 + contamination * 0.06
+    wrap_weight = np.clip(edge * alpha * wrap_strength, 0, 0.34)
+    luma_weight = np.clip(edge * alpha * luma_strength, 0, 0.18)
     rgb = (
         rgb * (1 - wrap_weight[:, :, None])
         + bg_blur * wrap_weight[:, :, None]
         + luma_delta[:, :, None] * luma_weight[:, :, None]
     )
-    rgb[alpha >= 0.98] = original_rgb[alpha >= 0.98]
+    alpha_fade = np.clip((alpha - 0.72) / (0.998 - 0.72), 0.0, 1.0)
+    alpha_fade = alpha_fade * alpha_fade * (3.0 - 2.0 * alpha_fade)
+    edge_background_wrap = np.clip(
+        edge
+        * alpha
+        * (1.0 - alpha_fade)
+        * 0.30,
+        0.0,
+        0.24,
+    )
+    rgb = (
+        rgb * (1.0 - edge_background_wrap[:, :, None])
+        + bg_blur * edge_background_wrap[:, :, None]
+    )
+    rgb[alpha >= 0.998] = original_rgb[alpha >= 0.998]
     rgba[:, :, :3] = np.clip(rgb, 0, 255)
     return Image.fromarray(rgba.astype(np.uint8), mode="RGBA")
 

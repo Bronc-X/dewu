@@ -8,11 +8,22 @@ from PIL import Image
 from app.image_ops.common import save_png
 
 ScreenType = Literal["auto", "green", "white", "neutral"]
+_HIGH_RES_EDGE_RESTORE_PIXELS = 3_000_000
+_HIGH_RES_PREVIEW_LONG_EDGE = 1024
 
 
 def _smoothstep(low: float, high: float, value: np.ndarray) -> np.ndarray:
-    scaled = np.clip((value - low) / max(high - low, 1e-6), 0.0, 1.0)
-    return scaled * scaled * (3.0 - 2.0 * scaled)
+    low = np.asarray(low, dtype=value.dtype)
+    high = np.asarray(high, dtype=value.dtype)
+    scaled = np.clip(
+        (value - low) / np.maximum(high - low, 1e-6),
+        0.0,
+        1.0,
+    )
+    return (scaled * scaled * (3.0 - 2.0 * scaled)).astype(
+        value.dtype,
+        copy=False,
+    )
 
 
 def _border_mask(shape: tuple[int, int]) -> np.ndarray:
@@ -41,7 +52,7 @@ def detect_screen_type_from_rgba(rgb: np.ndarray, alpha: np.ndarray) -> str:
     red, green, blue = screen
     if green > red * 1.12 and green > blue * 1.10 and green - max(red, blue) > 0.06:
         return "green"
-    if float(screen.mean()) > 0.72 and float(screen.max() - screen.min()) < 0.16:
+    if float(screen.mean()) > 0.72 and float(screen.max() - screen.min()) < 0.20:
         return "white"
     return "neutral"
 
@@ -60,6 +71,28 @@ def _model_preview(
         cv2.resize(rgb, size, interpolation=cv2.INTER_AREA),
         cv2.resize(alpha, size, interpolation=cv2.INTER_AREA),
     )
+
+
+def _transparent_color_safe_preview(
+    image: Image.Image,
+    max_side: int = _HIGH_RES_PREVIEW_LONG_EDGE,
+) -> Image.Image:
+    width, height = image.size
+    scale = min(1.0, max_side / max(width, height))
+    if scale >= 1.0:
+        return image.copy()
+    target_size = (
+        max(1, round(width * scale)),
+        max(1, round(height * scale)),
+    )
+    channels = [
+        image.getchannel(channel).resize(
+            target_size,
+            Image.Resampling.LANCZOS,
+        )
+        for channel in ("R", "G", "B", "A")
+    ]
+    return Image.merge("RGBA", tuple(channels))
 
 
 def _polynomial_features(height: int, width: int) -> np.ndarray:
@@ -97,7 +130,7 @@ def _screen_candidates(
     else:
         brightness = rgb.mean(axis=2)
         channel_spread = rgb.max(axis=2) - rgb.min(axis=2)
-        screen_like = (brightness > 0.70) & (channel_spread < 0.18)
+        screen_like = (brightness > 0.70) & (channel_spread < 0.22)
 
     candidates = (alpha < 0.035) & screen_like
     if int(candidates.sum()) < 1000:
@@ -269,6 +302,108 @@ def _restore_green_edges(
     return result_rgb, result_alpha
 
 
+def _repair_screen_colored_edge_halo(
+    rgb: np.ndarray,
+    alpha: np.ndarray,
+    field: np.ndarray,
+    inside_distance: np.ndarray,
+) -> np.ndarray:
+    core_weight = (
+        _smoothstep(0.97, 0.985, alpha)
+        * _smoothstep(8.0, 18.0, inside_distance)
+    )
+    sigma = float(np.clip(min(alpha.shape) * 0.010, 6.0, 16.0))
+    local_color, support = _normalized_blur_color(
+        rgb,
+        core_weight,
+        sigma=sigma,
+    )
+
+    screen_vector = field - local_color
+    edge_vector = rgb - local_color
+    screen_energy = np.sum(screen_vector * screen_vector, axis=2)
+    edge_energy = np.sum(edge_vector * edge_vector, axis=2)
+    projection = np.sum(
+        edge_vector * screen_vector,
+        axis=2,
+    ) / np.maximum(screen_energy, 1e-5)
+    alignment = np.sum(
+        edge_vector * screen_vector,
+        axis=2,
+    ) / np.maximum(np.sqrt(screen_energy * edge_energy), 1e-5)
+
+    editable_alpha = (
+        _smoothstep(0.035, 0.16, alpha)
+        * (1.0 - _smoothstep(0.9975, 0.9998, alpha))
+    )
+    boundary_gate = np.clip(1.0 - inside_distance / 28.0, 0.0, 1.0)
+    support_gate = _smoothstep(0.00005, 0.003, support)
+    screen_separation = _smoothstep(0.025, 0.15, np.sqrt(screen_energy))
+    contamination = (
+        _smoothstep(0.15, 0.58, projection)
+        * _smoothstep(0.52, 0.90, alignment)
+        * screen_separation
+    )
+    repair_weight = np.clip(
+        editable_alpha
+        * boundary_gate
+        * support_gate
+        * contamination
+        * 1.55,
+        0.0,
+        0.94,
+    )
+    result_rgb = (
+        rgb * (1.0 - repair_weight[..., None])
+        + local_color * repair_weight[..., None]
+    )
+    screen_spread = field.max(axis=2) - field.min(axis=2)
+    screen_neutral_gate = 1.0 - _smoothstep(0.12, 0.32, screen_spread)
+    screen_blue_excess = field[..., 2] - np.maximum(field[..., 0], field[..., 1])
+    screen_green_excess = field[..., 1] - np.maximum(field[..., 0], field[..., 2])
+    edge_blue_excess = np.maximum(
+        result_rgb[..., 2] - np.maximum(result_rgb[..., 0], result_rgb[..., 1]),
+        0.0,
+    )
+    edge_green_excess = np.maximum(
+        result_rgb[..., 1] - np.maximum(result_rgb[..., 0], result_rgb[..., 2]),
+        0.0,
+    )
+    blue_chroma_weight = (
+        editable_alpha
+        * boundary_gate
+        * screen_neutral_gate
+        * _smoothstep(
+            screen_blue_excess + 0.025,
+            screen_blue_excess + 0.13,
+            edge_blue_excess,
+        )
+        * 1.18
+    )
+    green_chroma_weight = (
+        editable_alpha
+        * boundary_gate
+        * screen_neutral_gate
+        * _smoothstep(
+            screen_green_excess + 0.025,
+            screen_green_excess + 0.13,
+            edge_green_excess,
+        )
+        * 1.18
+    )
+    result_rgb[..., 2] = np.clip(
+        result_rgb[..., 2] - edge_blue_excess * np.clip(blue_chroma_weight, 0.0, 0.96),
+        0.0,
+        1.0,
+    )
+    result_rgb[..., 1] = np.clip(
+        result_rgb[..., 1] - edge_green_excess * np.clip(green_chroma_weight, 0.0, 0.96),
+        0.0,
+        1.0,
+    )
+    return result_rgb
+
+
 def _restore_white_edges(
     rgb: np.ndarray,
     alpha: np.ndarray,
@@ -304,6 +439,12 @@ def _restore_white_edges(
         * (0.72 + 0.28 * reliable)
     )
     result_rgb = np.clip(rgb + delta * blend[..., None], 0.0, 1.0)
+    result_rgb = _repair_screen_colored_edge_halo(
+        result_rgb,
+        alpha,
+        field,
+        inside_distance,
+    )
 
     outer_fringe = np.clip((0.58 - alpha) / 0.58, 0.0, 1.0) ** 1.08
     alpha_reduction = np.clip(
@@ -381,12 +522,150 @@ def _white_fringe_score(rgb: np.ndarray, alpha: np.ndarray) -> float:
     return float(bright_neutral[low_alpha].mean())
 
 
+def _restore_edge_arrays(
+    rgb: np.ndarray,
+    alpha: np.ndarray,
+    resolved_type: str,
+) -> tuple[np.ndarray, np.ndarray, list[float]]:
+    screen_rgb = [
+        round(float(value * 255.0), 2)
+        for value in _sample_screen_color(rgb, alpha)
+    ]
+    if resolved_type not in {"green", "white"}:
+        return rgb.copy(), alpha.copy(), screen_rgb
+
+    field, likelihood, screen_rgb = _fit_screen_model(rgb, alpha, resolved_type)
+    if resolved_type == "green":
+        result_rgb, result_alpha = _restore_green_edges(rgb, alpha, likelihood)
+    else:
+        result_rgb, result_alpha = _restore_white_edges(
+            rgb,
+            alpha,
+            field,
+            likelihood,
+        )
+    return result_rgb, result_alpha, screen_rgb
+
+
+def _restore_high_resolution_edges(
+    image: Image.Image,
+    preview: Image.Image,
+    resolved_type: str,
+    output_path: Path,
+) -> dict[str, float | int | str | list[float]]:
+    preview_uint8 = np.asarray(preview.convert("RGBA"), dtype=np.uint8)
+    preview_rgba = preview_uint8.astype(np.float32) / 255.0
+    preview_rgb = preview_rgba[..., :3]
+    preview_alpha = preview_rgba[..., 3]
+    before_green = _green_residue(preview_rgb, preview_alpha)
+    before_white = _white_fringe_score(preview_rgb, preview_alpha)
+    result_rgb, result_alpha, screen_rgb = _restore_edge_arrays(
+        preview_rgb,
+        preview_alpha,
+        resolved_type,
+    )
+    after_green = _green_residue(result_rgb, result_alpha)
+    after_white = _white_fringe_score(result_rgb, result_alpha)
+
+    rgb_delta = np.clip(
+        np.round((result_rgb - preview_rgb) * 255.0),
+        -127,
+        127,
+    ).astype(np.int16)
+    encoded_delta = (rgb_delta + 128).astype(np.uint8)
+    alpha_preview = np.round(
+        np.clip(result_alpha, 0.0, 1.0) * 255.0
+    ).astype(np.uint8)
+    del preview_rgba, preview_rgb, preview_alpha, result_rgb, result_alpha
+
+    width, height = image.size
+    delta_image = Image.fromarray(encoded_delta, mode="RGB").resize(
+        (width, height),
+        Image.Resampling.BILINEAR,
+    )
+    alpha_image = Image.fromarray(alpha_preview, mode="L").resize(
+        (width, height),
+        Image.Resampling.BILINEAR,
+    )
+    del encoded_delta, alpha_preview, rgb_delta
+
+    output = np.array(image.convert("RGBA"), dtype=np.uint8)
+    alpha_before_sum = float(output[:, :, 3].sum(dtype=np.uint64))
+    alpha_after_sum = 0.0
+    changed_pixels = 0
+    changed_opaque_pixels = 0
+    row_block = 192
+
+    for top in range(0, height, row_block):
+        bottom = min(height, top + row_block)
+        tile = output[top:bottom]
+        original_alpha = tile[:, :, 3].copy()
+        delta = (
+            np.asarray(
+                delta_image.crop((0, top, width, bottom)),
+                dtype=np.int16,
+            )
+            - 128
+        )
+        changed = np.any(np.abs(delta) >= 1, axis=2)
+        tile[:, :, :3] = np.clip(
+            tile[:, :, :3].astype(np.int16) + delta,
+            0,
+            255,
+        ).astype(np.uint8)
+
+        target_alpha = np.asarray(
+            alpha_image.crop((0, top, width, bottom)),
+            dtype=np.uint8,
+        )
+        tile[:, :, 3] = np.where(
+            original_alpha >= 255,
+            original_alpha,
+            target_alpha,
+        )
+        alpha_after_sum += float(tile[:, :, 3].sum(dtype=np.uint64))
+        changed_pixels += int(changed.sum())
+        changed_opaque_pixels += int((changed & (original_alpha >= 254)).sum())
+
+    save_png(Image.fromarray(output, mode="RGBA"), output_path)
+    return {
+        "screen_type": resolved_type,
+        "screen_rgb": screen_rgb,
+        "green_residue_before": round(before_green, 4),
+        "green_residue_after": round(after_green, 4),
+        "white_fringe_before": round(before_white, 6),
+        "white_fringe_after": round(after_white, 6),
+        "alpha_area_ratio": round(
+            alpha_after_sum / max(alpha_before_sum, 1.0),
+            6,
+        ),
+        "changed_rgb_pixels": changed_pixels,
+        "changed_opaque_pixels": changed_opaque_pixels,
+    }
+
+
 def restore_screen_edges(
     rgba_path: Path,
     output_path: Path,
     screen_type: ScreenType = "auto",
 ) -> dict[str, float | int | str | list[float]]:
     image = Image.open(rgba_path).convert("RGBA")
+    if image.width * image.height > _HIGH_RES_EDGE_RESTORE_PIXELS:
+        preview = _transparent_color_safe_preview(image)
+        preview_array = np.asarray(preview).astype(np.float32) / 255.0
+        resolved_type = (
+            detect_screen_type_from_rgba(preview_array[..., :3], preview_array[..., 3])
+            if screen_type == "auto"
+            else screen_type
+        )
+        del preview_array
+        return _restore_high_resolution_edges(
+            image,
+            preview,
+            resolved_type,
+            output_path,
+        )
+
     array = np.asarray(image).astype(np.float32) / 255.0
     rgb = array[..., :3]
     alpha = array[..., 3]
@@ -398,20 +677,11 @@ def restore_screen_edges(
 
     before_green = _green_residue(rgb, alpha)
     before_white = _white_fringe_score(rgb, alpha)
-    screen_rgb = [round(float(value * 255.0), 2) for value in _sample_screen_color(rgb, alpha)]
-    if resolved_type in {"green", "white"}:
-        field, likelihood, screen_rgb = _fit_screen_model(rgb, alpha, resolved_type)
-        if resolved_type == "green":
-            result_rgb, result_alpha = _restore_green_edges(rgb, alpha, likelihood)
-        else:
-            result_rgb, result_alpha = _restore_white_edges(
-                rgb,
-                alpha,
-                field,
-                likelihood,
-            )
-    else:
-        result_rgb, result_alpha = rgb.copy(), alpha.copy()
+    result_rgb, result_alpha, screen_rgb = _restore_edge_arrays(
+        rgb,
+        alpha,
+        resolved_type,
+    )
 
     rgba = np.dstack((result_rgb, result_alpha))
     output = Image.fromarray(

@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cutout 1.1 / 本地训练工作台</title>
+  <link rel="stylesheet" href="static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="rail">
+      <div class="brand-mark" aria-label="DeWu image workbench">DW<span>/</span>AI</div>
+      <div class="rail-label">MODEL OPS</div>
+      <nav class="nav" aria-label="工作区">
+        <button class="nav-item is-active" data-view="training"><span>01</span>训练中心</button>
+        <button class="nav-item" data-view="flow"><span>02</span>推理工作台</button>
+        <button class="nav-item" data-view="cutouts"><span>03</span>100 张抠图</button>
+        <button class="nav-item" data-view="backgrounds"><span>04</span>10 张成片</button>
+      </nav>
+      <div class="rail-foot">
+        <div class="status-dot"></div>
+        <div>
+          <strong id="runtime-label">连接中</strong>
+          <small id="runtime-detail">检查 CUDA 与模型</small>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">LOCAL GPU / MODEL OPERATIONS</p>
+          <h1>Cutout 1.1 训练工作台</h1>
+        </div>
+        <div class="topbar-meta">
+          <span class="chip" id="gpu-chip">GPU 检测中</span>
+          <span class="chip chip-muted">Cutout 1.1</span>
+          <span class="chip chip-muted" id="demo-mode-chip">实时工作台</span>
+        </div>
+      </header>
+
+      <section id="view-flow" class="view">
+        <div class="intro-row">
+          <div>
+            <p class="section-kicker">现场演示入口</p>
+            <h2>一个主体，四段可验证结果。</h2>
+            <p class="lede">原图进入 Cutout 1.1，得到透明主体；背景模型只生成空场景，最后完成光学匹配、接触阴影和 QA。</p>
+          </div>
+          <div class="flow-legend">
+            <span><i class="legend-swatch source"></i>输入</span>
+            <span><i class="legend-swatch alpha"></i>透明主体</span>
+            <span><i class="legend-swatch scene"></i>背景板</span>
+            <span><i class="legend-swatch final"></i>成片</span>
+          </div>
+        </div>
+
+        <div class="hero-grid" id="featured-flow">
+          <div class="feature-copy">
+            <div class="feature-index">DEMO / 001</div>
+            <h3 id="featured-title">正在载入验证样本</h3>
+            <p id="featured-note">从已通过 QA 的 10 张成片中选择。</p>
+            <button class="outline-button" id="open-process">现场上传一张 <span>↗</span></button>
+          </div>
+          <div class="feature-image-wrap">
+            <img id="featured-final" class="feature-image" alt="最终成片">
+            <div class="image-stamp">QA / PASS</div>
+          </div>
+        </div>
+
+        <div class="stage-row" id="featured-stages">
+          <figure><img id="featured-input" alt="原图"><figcaption>01 / 原图</figcaption></figure>
+          <figure><img id="featured-cutout" alt="Cutout 1.1"><figcaption>02 / Cutout 1.1</figcaption></figure>
+          <figure><img id="featured-background" alt="AI 背景板"><figcaption>03 / AI 背景板</figcaption></figure>
+          <figure class="stage-final"><img id="featured-stage-final" alt="最终成片"><figcaption>04 / 合成 + QA</figcaption></figure>
+        </div>
+
+        <div class="strip" id="featured-strip"></div>
+
+        <div class="upload-panel" id="upload-panel">
+          <div class="upload-head">
+            <div>
+              <p class="section-kicker">LIVE GPU RUN</p>
+              <h3>现场跑一张</h3>
+            </div>
+            <button class="icon-button" id="close-upload" aria-label="关闭上传面板" title="关闭">×</button>
+          </div>
+          <form id="process-form">
+            <label class="dropzone" for="image-input">
+              <input id="image-input" type="file" accept="image/*">
+              <span class="drop-icon">＋</span>
+              <strong id="file-label">选择一张原图</strong>
+              <small>上传后使用 CUDA 抠图，再选择验证背景库或阿里云实时生图</small>
+            </label>
+            <label class="prompt-label" for="prompt-input">背景方向</label>
+            <div class="mode-control" role="radiogroup" aria-label="背景模式">
+              <label><input type="radio" name="background-mode" value="library" checked><span>验证背景库</span></label>
+              <label><input type="radio" name="background-mode" value="aliyun"><span>阿里云新生成</span></label>
+            </div>
+            <textarea id="prompt-input" rows="3">高级电商摄影，干净的浅灰微水泥墙面与地面转角，真实比例，中央留出主体空间，柔和左前方自然光，清晰但不过度复杂，无人物、无产品、无文字、无 logo。</textarea>
+            <button class="primary-button" type="submit" id="process-button">运行云端流程 <span>→</span></button>
+          </form>
+          <div class="process-state" id="process-state" hidden></div>
+          <div class="live-result" id="live-result" hidden>
+            <div class="live-result-grid">
+              <figure><img id="live-input" alt="输入原图"><figcaption>原图</figcaption></figure>
+              <figure><img id="live-cutout" alt="Cutout 1.1 抠图"><figcaption>Cutout 1.1</figcaption></figure>
+              <figure><img id="live-background" alt="AI 背景"><figcaption>AI 背景板</figcaption></figure>
+              <figure class="result-figure"><img id="live-final" alt="最终成片"><figcaption>最终成片</figcaption></figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-training" class="view is-visible">
+        <div class="training-intro">
+          <div>
+            <p class="section-kicker">MODEL LINEAGE / NEXT RUN</p>
+            <h2>从已有的好模型继续学，不从头推翻。</h2>
+            <p class="lede">BiRefNet 负责通用主体识别，Cutout 1.1 只学习商品图最难的 Alpha 边缘。后续训练围绕真实失败样本迭代，并由固定验证集决定新权重能否上线。</p>
+          </div>
+          <div class="training-status" id="training-status" data-status="pending">
+            <span class="status-signal"></span>
+            <div>
+              <small>训练状态</small>
+              <strong id="training-status-label">正在读取证据</strong>
+            </div>
+          </div>
+        </div>
+
+        <section class="training-gateway" aria-labelledby="training-ui-title">
+          <div class="gateway-main">
+            <p class="section-kicker">LOCAL TRAINING WEB UI</p>
+            <div class="gateway-title">
+              <span class="source-tag local">本地已安装</span>
+              <h3 id="training-ui-title"><span id="training-ui-name">Lobe Web UI</span> 训练入口</h3>
+            </div>
+            <p>以后可以从这里跳转到你服务器上已经安装好的 Lobe 页面。地址只保存在当前浏览器；服务器也可通过 <code>CUTOUT_TRAINING_UI_URL</code> 预填。</p>
+            <label class="url-label" for="training-ui-url">Lobe 服务器地址</label>
+            <div class="url-control">
+              <input id="training-ui-url" type="url" inputmode="url" placeholder="http://192.168.x.x:端口" autocomplete="url">
+              <button class="secondary-button" id="save-training-ui" type="button">保存地址</button>
+              <button class="primary-button gateway-open" id="open-training-ui" type="button">打开训练页 <span>↗</span></button>
+            </div>
+            <p class="gateway-state" id="training-ui-state">尚未配置地址。</p>
+          </div>
+          <div class="gateway-boundary">
+            <p class="section-kicker">RESPONSIBILITY BOUNDARY</p>
+            <strong>Lobe 管入口和任务，项目脚本负责真正训练。</strong>
+            <p>Cutout 1.1 是自定义 PyTorch Alpha 精修器，不是普通生图 LoRA。Lobe 必须能调用本包的 <code>train_refiner.py</code>，否则只作为训练管理页使用。</p>
+            <div class="boundary-tags">
+              <span>数据清单</span>
+              <span>参数配置</span>
+              <span>日志查看</span>
+              <span>产物归档</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="cloud-facts" id="cloud-facts">
+          <div class="fact-block"><span>当前运行设备</span><strong id="fact-gpu">GPU 检测中</strong><small>本地目标：RTX 5070 Ti</small></div>
+          <div class="fact-block"><span>训练清单</span><strong id="fact-rows">2,443</strong><small>全部统一到 1024 px</small></div>
+          <div class="fact-block"><span>固定复核</span><strong id="fact-review">100</strong><small>不能随训练批次变化</small></div>
+          <div class="fact-block"><span>真实绿幕</span><strong id="fact-green">5</strong><small>当前最大数据短板</small></div>
+        </div>
+
+        <section class="model-lineage" aria-labelledby="lineage-title">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">HOW WE GOT HERE</p>
+              <h3 id="lineage-title">这个模型是怎么训练出来的</h3>
+            </div>
+            <p>核心选择：保留成熟开源基座，只训练一个小而明确的边缘修正网络。</p>
+          </div>
+
+          <div class="model-mass" aria-label="基础模型与精修模型大小对比">
+            <div>
+              <span>冻结的开源基座</span>
+              <strong>423.88 <small>MiB</small></strong>
+              <p>BiRefNet_HR-matting</p>
+            </div>
+            <i aria-hidden="true">+</i>
+            <div class="is-trainable">
+              <span>真正持续训练</span>
+              <strong>1.82 <small>MiB</small></strong>
+              <p>Cutout 1.1 Refiner</p>
+            </div>
+          </div>
+
+          <div class="lineage-track">
+            <article class="lineage-step">
+              <span class="lineage-index">01</span>
+              <div><small>OPEN SOURCE BASE</small><h4>BiRefNet 先出基础 Alpha</h4><p>加载本地 BiRefNet_HR-matting，生成主体的第一版蒙版。它在续训时保持冻结，不修改 4.2 亿字节基座权重。</p></div>
+            </article>
+            <article class="lineage-step">
+              <span class="lineage-index">02</span>
+              <div><small>DATASET</small><h4><span id="dataset-source-count">1,799</span> 个真实蒙版固化为 <span id="dataset-row-count">2,443</span> 条</h4><p><span id="white-real-count">1,366</span> 条白幕、408 条中性背景、<span id="green-real-count">5</span> 条真实绿幕，并加入 <span id="green-synthetic-count">664</span> 条合成绿幕增强。</p></div>
+            </article>
+            <article class="lineage-step">
+              <span class="lineage-index">03</span>
+              <div><small>REFINEMENT</small><h4>RGB + 基础 Alpha → 精修 Alpha</h4><p>轻量 Refiner 学习鞋带、发丝、白衣反光和幕布边缘。损失由 BCE、Dice、像素 L1 与边界 L1 共同约束。</p></div>
+            </article>
+            <article class="lineage-step">
+              <span class="lineage-index">04</span>
+              <div><small>RELEASE GATE</small><h4>指标改善才替换 best.pt</h4><p>白幕和真实绿幕分别计算 MAE/Dice，以 macro target MAE 选择最佳 checkpoint，同时保留 latest、预览图和完成标记。</p></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="cause-band">
+          <span>为什么不是直接用 BiRefNet？</span>
+          <strong>通用模型能找到主体，但不理解这批商品图的边缘代价。</strong>
+          <p>白色商品贴白幕、绿幕溢色、透明材质、鞋带孔洞和细发丝会把“小误差”放大成明显白边或缺口。因此 Cutout 1.1 只做领域精修，前景 RGB 去绿仍交给独立的 despill 阶段。</p>
+        </section>
+
+        <section class="next-training" aria-labelledby="next-training-title">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">NEXT TRAINING LOOP</p>
+              <h3 id="next-training-title">接下来怎么继续训练</h3>
+            </div>
+            <p>每一轮都从线上失败样本开始，以固定验收结束；不是“多跑几个 epoch”就算升级。</p>
+          </div>
+
+          <div class="next-layout">
+            <div class="next-steps">
+              <article><span>01</span><div><h4>收集真正困难的样本</h4><p>先补 50–100 张人工复核的真实绿幕，再覆盖白衣反光、透明材质、细发丝、鞋带孔洞、低对比边缘和贴地阴影。</p></div></article>
+              <article><span>02</span><div><h4>做高质量 Alpha 标注</h4><p>自动抠图只作为初稿；边缘放大检查后再进入训练集。错误伪标签会稳定地把错误教给模型。</p></div></article>
+              <article><span>03</span><div><h4>在 5070 Ti 做受控续训</h4><p>从当前 best.pt 开始，保持 1024 分辨率与 AMP。16 GB 显存首轮从 batch 1–2、梯度累积 4–8 起步，再依据显存实测调整。</p></div></article>
+              <article><span>04</span><div><h4>固定集 + 新难例双重验收</h4><p>旧 100 张回归集不能退步；新增难例必须单独报告白幕、真实绿幕、合成绿幕和中性背景指标。</p></div></article>
+            </div>
+
+            <aside class="release-gate">
+              <p class="section-kicker">PROMOTION CHECKLIST</p>
+              <h4>满足四项才上线</h4>
+              <ul>
+                <li><span></span>新 checkpoint 严格加载，无缺失键</li>
+                <li><span></span>白幕 Dice 不发生实质回退</li>
+                <li><span></span>真实绿幕 MAE 有明确改善</li>
+                <li><span></span>人工边缘复核通过后再替换 best.pt</li>
+              </ul>
+              <div class="suggested-run">
+                <small>5070 TI 首轮建议</small>
+                <code>1024 px / AMP / batch 1–2 / accum 4–8</code>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="scope-split" aria-label="抠图训练与背景生成边界">
+          <div>
+            <p class="section-kicker">CUTOUT MODEL</p>
+            <h3>抠图怎么升级</h3>
+            <p>继续训练 Alpha Refiner，目标是边缘更准、孔洞更完整、白边更少。它不会生成背景，也不会修改商品颜色。</p>
+          </div>
+          <div>
+            <p class="section-kicker">BACKGROUND PIPELINE</p>
+            <h3>背景怎么升级</h3>
+            <p>背景目前是“只生成空场景 → 光学匹配 → 接触阴影 → QA”，不是 Cutout 训练的一部分。当前主要问题是透视、尺度、光向和贴地关系不稳定；以后若用 Lobe 训练背景 LoRA，应独立建数据集和版本，不与 Alpha 模型混训。</p>
+          </div>
+        </section>
+
+        <details class="evidence-drawer">
+          <summary>
+            <span><small>RUN EVIDENCE</small><strong>查看历史训练证据与产物状态</strong></span>
+            <i aria-hidden="true">+</i>
+          </summary>
+          <div class="evidence-layout">
+            <section class="evidence-section">
+              <div class="evidence-title">
+                <p class="section-kicker">EVENT STREAM</p>
+                <h3>过程时间线</h3>
+              </div>
+              <div class="timeline" id="training-timeline"></div>
+            </section>
+
+            <section class="evidence-section artifact-section">
+              <div class="evidence-title">
+                <p class="section-kicker">ARTIFACT LEDGER</p>
+                <h3>训练资产账本</h3>
+              </div>
+              <div class="package-list" id="package-list"></div>
+              <div class="run-artifacts">
+                <div class="run-artifacts-head">
+                  <strong>训练输出检查</strong>
+                  <span id="run-root-state">等待读取运行目录</span>
+                </div>
+                <div id="run-artifact-list"></div>
+              </div>
+            </section>
+          </div>
+
+          <section class="metrics-band">
+            <div class="metrics-copy">
+              <p class="section-kicker">FIXED REVIEW / LOCAL CPU</p>
+              <h3>100 张基线复核</h3>
+              <p id="review-boundary">这组指标来自本地固定复核集，不等同于尚未核验的云端续训结果。</p>
+            </div>
+            <div class="metric-comparison">
+              <div class="metric">
+                <div class="metric-head"><span>MAE</span><strong id="mae-improvement">-67.88%</strong></div>
+                <div class="metric-row"><small>基础蒙版</small><div class="metric-track"><i id="base-mae-bar"></i></div><b id="base-mae">0.02105</b></div>
+                <div class="metric-row is-refined"><small>Cutout 1.1</small><div class="metric-track"><i id="refined-mae-bar"></i></div><b id="refined-mae">0.00676</b></div>
+              </div>
+              <div class="metric">
+                <div class="metric-head"><span>DICE</span><strong id="improved-count">97 / 100 改善</strong></div>
+                <div class="metric-row"><small>基础蒙版</small><div class="metric-track"><i id="base-dice-bar"></i></div><b id="base-dice">95.54%</b></div>
+                <div class="metric-row is-refined"><small>Cutout 1.1</small><div class="metric-track"><i id="refined-dice-bar"></i></div><b id="refined-dice">98.47%</b></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="provenance-band">
+            <div>
+              <p class="section-kicker">SOURCE BOUNDARY</p>
+              <h3>事实边界</h3>
+            </div>
+            <div class="provenance-grid">
+              <div><span class="source-tag cloud">已经验证</span><p>A10/CUDA、模型加载、单张抠图、背景库匹配、合成与 QA。</p></div>
+              <div><span class="source-tag local">基线结果</span><p>100 张固定复核：MAE 降低 67.88%，97/100 张改善。</p></div>
+              <div><span class="source-tag pending">仍待核验</span><p id="training-truth">云端续训完成标记、最新 checkpoint 和指标曲线。</p></div>
+            </div>
+          </section>
+        </details>
+      </section>
+
+      <section id="view-cutouts" class="view">
+        <div class="gallery-head">
+          <div><p class="section-kicker">CUTOUT REVIEW</p><h2>100 张抠图复核</h2></div>
+          <div class="gallery-stat"><strong id="cutout-count">100</strong><span>张已验证</span></div>
+        </div>
+        <div class="overview-band"><img id="cutout-overview" alt="100 张抠图总览"></div>
+        <div class="gallery-grid" id="cutout-grid"></div>
+      </section>
+
+      <section id="view-backgrounds" class="view">
+        <div class="gallery-head">
+          <div><p class="section-kicker">ADAPTIVE BACKGROUND</p><h2>10 张自适应背景成片</h2></div>
+          <div class="gallery-stat"><strong id="background-count">10</strong><span>张 QA PASS</span></div>
+        </div>
+        <div class="overview-band"><img id="background-overview" alt="10 张背景成片总览"></div>
+        <div class="gallery-grid gallery-grid-final" id="background-grid"></div>
+      </section>
+    </main>
+  </div>
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭大图" title="关闭">×</button>
+    <div class="lightbox-panel">
+      <img id="lightbox-image" alt="放大预览">
+      <div class="lightbox-meta">
+        <p class="section-kicker">ASSET PREVIEW</p>
+        <h3 id="lightbox-title">文件预览</h3>
+        <p id="lightbox-detail">点击右上角关闭。</p>
+      </div>
+    </div>
+  </div>
+  <script src="static/app.js"></script>
+</body>
+</html>

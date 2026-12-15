@@ -248,7 +248,8 @@ async def _process_item(
         harmonized_path = paths.debug_final / f"{stem}_harmonized.png"
         shadow_path = paths.debug_final / f"{stem}_shadow.png"
         protected_path = paths.debug_final / f"{stem}_protected.png"
-        used_bg_path = paths.background_used / f"{stem}_{background.id}{bg_path.suffix}"
+        used_bg_suffix = ".png" if settings.compositing_provider == "local" else bg_path.suffix
+        used_bg_path = paths.background_used / f"{stem}_{background.id}{used_bg_suffix}"
 
         if settings.matting_provider == "photoroom":
             matting_call = await photoroom.remove_background(input_path, matte_path, mask_path)
